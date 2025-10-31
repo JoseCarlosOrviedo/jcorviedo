@@ -57,6 +57,66 @@ class TechnicalAnalyzer:
         # Modo simulado: gerar dados sintéticos realistas
         return self._generate_synthetic_data(symbol, timeframe, limit)
     
+    def _generate_synthetic_data(self, symbol: str, timeframe: str, limit: int) -> pd.DataFrame:
+        """Gera dados sintéticos para demonstração quando exchanges não estão disponíveis"""
+        
+        # Preço base baseado no símbolo
+        base_prices = {
+            'BTC/USDT': 95000,
+            'ETH/USDT': 3500,
+            'BNB/USDT': 650,
+            'SOL/USDT': 180,
+            'ADA/USDT': 0.95,
+            'XRP/USDT': 2.3,
+            'DOGE/USDT': 0.35,
+            'DOT/USDT': 6.5,
+            'MATIC/USDT': 0.85,
+            'AVAX/USDT': 38
+        }
+        
+        base_price = base_prices.get(symbol, 100)
+        
+        # Gerar timestamps
+        now = datetime.now()
+        timeframe_minutes = {'5m': 5, '15m': 15, '4h': 240}
+        minutes = timeframe_minutes.get(timeframe, 5)
+        
+        timestamps = [now - pd.Timedelta(minutes=minutes * i) for i in range(limit, 0, -1)]
+        
+        # Gerar preços com tendência e volatilidade realistas
+        np.random.seed(42)  # Para consistência
+        
+        data = []
+        current_price = base_price
+        
+        for ts in timestamps:
+            # Movimento de preço: -0.5% a +0.5% com tendência leve
+            trend = np.random.normal(0.0002, 0.003)  # Leve tendência de alta
+            volatility = np.random.normal(0, 0.01)
+            change = trend + volatility
+            
+            open_price = current_price
+            close_price = current_price * (1 + change)
+            
+            # High e Low com spread realista
+            high_price = max(open_price, close_price) * (1 + abs(np.random.normal(0, 0.005)))
+            low_price = min(open_price, close_price) * (1 - abs(np.random.normal(0, 0.005)))
+            
+            volume = np.random.uniform(1000000, 5000000)
+            
+            data.append({
+                'timestamp': ts,
+                'open': open_price,
+                'high': high_price,
+                'low': low_price,
+                'close': close_price,
+                'volume': volume
+            })
+            
+            current_price = close_price
+        
+        return pd.DataFrame(data)
+    
     def calculate_sma(self, df: pd.DataFrame, period: int = 20) -> pd.Series:
         """Calcula Média Móvel Simples"""
         sma = SMAIndicator(close=df['close'], window=period)
