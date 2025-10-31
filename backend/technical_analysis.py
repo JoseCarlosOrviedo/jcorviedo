@@ -346,17 +346,30 @@ class TechnicalAnalyzer:
             distance = ((current_sma - current_close) / current_sma) * 100
             return f"Abaixo da MM20 (-{distance:.2f}%) - Tendência de Baixa"
     
-    def calculate_probability(self, trend: str, pattern: str, mm20_action: str, wick_analysis: str) -> Tuple[int, str]:
-        """Calcula probabilidade baseada em confluência de sinais"""
+    def calculate_probability(self, trend: str, pattern: str, mm20_action: str, wick_analysis: str, rsi_value: float = 50) -> Tuple[int, str]:
+        """Calcula probabilidade baseada em confluência de sinais incluindo RSI"""
         score = 0
         
         # Sinais de Alta
-        bullish_signals = ['Alta', 'Engolfo de Alta', 'Martelo', 'para cima', 'Compradora', 'inferiores']
+        bullish_signals = ['Alta', 'Engolfo de Alta', 'Martelo', 'para cima', 'Compradora', 'inferiores', 'Sobrevenda']
         # Sinais de Baixa
-        bearish_signals = ['Baixa', 'Engolfo de Baixa', 'Estrela Cadente', 'para baixo', 'Vendedora', 'superiores']
+        bearish_signals = ['Baixa', 'Engolfo de Baixa', 'Estrela Cadente', 'para baixo', 'Vendedora', 'superiores', 'Sobrecompra']
         
-        bullish_count = sum(1 for signal in bullish_signals if signal in trend or signal in pattern or signal in mm20_action or signal in wick_analysis)
-        bearish_count = sum(1 for signal in bearish_signals if signal in trend or signal in pattern or signal in mm20_action or signal in wick_analysis)
+        # Converter RSI em texto para análise
+        rsi_signal = ""
+        if rsi_value < 30:
+            rsi_signal = "Sobrevenda"
+        elif rsi_value > 70:
+            rsi_signal = "Sobrecompra"
+        
+        bullish_count = sum(1 for signal in bullish_signals if signal in trend or signal in pattern or signal in mm20_action or signal in wick_analysis or signal in rsi_signal)
+        bearish_count = sum(1 for signal in bearish_signals if signal in trend or signal in pattern or signal in mm20_action or signal in wick_analysis or signal in rsi_signal)
+        
+        # Ajuste extra baseado no RSI
+        if rsi_value < 30:
+            bullish_count += 1  # RSI em sobrevenda favorece alta
+        elif rsi_value > 70:
+            bearish_count += 1  # RSI em sobrecompra favorece baixa
         
         if bullish_count > bearish_count:
             direction = "Verde"
