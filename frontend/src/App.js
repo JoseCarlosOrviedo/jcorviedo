@@ -1,52 +1,267 @@
-import { useEffect } from "react";
-import "@/App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import axios from "axios";
+import { useState } from 'react';
+import '@/App.css';
+import axios from 'axios';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
-const Home = () => {
-  const helloWorldApi = async () => {
+function App() {
+  const [symbol, setSymbol] = useState('BTC/USDT');
+  const [analysis, setAnalysis] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+
+  const analyzeSymbol = async () => {
+    setLoading(true);
+    setError(null);
     try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
+      const response = await axios.post(`${API}/analyze`, { symbol });
+      setAnalysis(response.data);
+    } catch (err) {
+      setError(err.response?.data?.detail || 'Erro ao analisar');
+    } finally {
+      setLoading(false);
     }
   };
 
-  useEffect(() => {
-    helloWorldApi();
-  }, []);
+  const getDirectionColor = (direction) => {
+    if (direction === 'Verde') return 'text-green-400';
+    if (direction === 'Vermelha') return 'text-red-400';
+    return 'text-yellow-400';
+  };
+
+  const getIntensityColor = (intensity) => {
+    if (intensity.includes('Compra Forte')) return 'bg-green-600';
+    if (intensity.includes('Compra')) return 'bg-green-500';
+    if (intensity.includes('Venda Forte')) return 'bg-red-600';
+    if (intensity.includes('Venda')) return 'bg-red-500';
+    return 'bg-yellow-500';
+  };
 
   return (
-    <div>
-      <header className="App-header">
-        <a
-          className="App-link"
-          href="https://emergent.sh"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" />
-        </a>
-        <p className="mt-5">Building something incredible ~!</p>
-      </header>
-    </div>
-  );
-};
+    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 text-white">
+      {/* Header */}
+      <div className="border-b border-gray-700 bg-gray-900/50 backdrop-blur-sm">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-3xl font-bold bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent">
+                📊 Análise Técnica Multi-Timeframe
+              </h1>
+              <p className="text-gray-400 mt-1">Price Action & MM20 - Criptomoedas</p>
+            </div>
+          </div>
+        </div>
+      </div>
 
-function App() {
-  return (
-    <div className="App">
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Home />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
+      {/* Main Content */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Control Panel */}
+        <div className="bg-gray-800/50 backdrop-blur-sm rounded-2xl border border-gray-700 p-6 mb-8">
+          <div className="flex flex-col sm:flex-row gap-4 items-end">
+            <div className="flex-1">
+              <label className="block text-sm font-medium text-gray-300 mb-2">
+                Selecione a Criptomoeda
+              </label>
+              <select
+                value={symbol}
+                onChange={(e) => setSymbol(e.target.value)}
+                className="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-3 text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                data-testid="symbol-select"
+              >
+                <option value="BTC/USDT">Bitcoin (BTC/USDT)</option>
+                <option value="ETH/USDT">Ethereum (ETH/USDT)</option>
+                <option value="BNB/USDT">Binance Coin (BNB/USDT)</option>
+                <option value="SOL/USDT">Solana (SOL/USDT)</option>
+                <option value="ADA/USDT">Cardano (ADA/USDT)</option>
+                <option value="XRP/USDT">Ripple (XRP/USDT)</option>
+                <option value="DOGE/USDT">Dogecoin (DOGE/USDT)</option>
+                <option value="DOT/USDT">Polkadot (DOT/USDT)</option>
+                <option value="MATIC/USDT">Polygon (MATIC/USDT)</option>
+                <option value="AVAX/USDT">Avalanche (AVAX/USDT)</option>
+              </select>
+            </div>
+            <button
+              onClick={analyzeSymbol}
+              disabled={loading}
+              className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 disabled:from-gray-600 disabled:to-gray-600 text-white font-semibold px-8 py-3 rounded-lg transition-all duration-200 transform hover:scale-105 disabled:scale-100 shadow-lg"
+              data-testid="analyze-button"
+            >
+              {loading ? (
+                <span className="flex items-center gap-2">
+                  <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+                  </svg>
+                  Analisando...
+                </span>
+              ) : (
+                '🔍 Analisar'
+              )}
+            </button>
+          </div>
+        </div>
+
+        {/* Error Display */}
+        {error && (
+          <div className="bg-red-900/20 border border-red-500 rounded-lg p-4 mb-8" data-testid="error-message">
+            <p className="text-red-400">❌ {error}</p>
+          </div>
+        )}
+
+        {/* Analysis Results */}
+        {analysis && (
+          <div className="space-y-6" data-testid="analysis-results">
+            {/* Header Info */}
+            <div className="bg-gray-800/50 backdrop-blur-sm rounded-2xl border border-gray-700 p-6">
+              <div className="flex items-center justify-between flex-wrap gap-4">
+                <div>
+                  <h2 className="text-2xl font-bold text-white">{analysis.ATIVO}</h2>
+                  <p className="text-gray-400 text-sm mt-1">
+                    {new Date(analysis.TIMESTAMP).toLocaleString('pt-BR')}
+                  </p>
+                </div>
+                <div className="text-right">
+                  <p className="text-gray-400 text-sm">Preço Atual</p>
+                  <p className="text-3xl font-bold text-blue-400">{analysis.PRECO_ATUAL}</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Resumo Executivo */}
+            <div className="bg-gradient-to-br from-purple-900/30 to-blue-900/30 backdrop-blur-sm rounded-2xl border border-purple-500/50 p-6">
+              <h3 className="text-xl font-bold mb-4 flex items-center gap-2">
+                <span>🎯</span> Resumo Executivo
+              </h3>
+              <div className="space-y-4">
+                <div>
+                  <span className={`inline-block px-4 py-2 rounded-full text-sm font-semibold ${getIntensityColor(analysis.RESUMO_EXECUTIVO.INTENSIDADE_GERAL)}`}>
+                    {analysis.RESUMO_EXECUTIVO.INTENSIDADE_GERAL}
+                  </span>
+                </div>
+                <p className="text-gray-300 leading-relaxed">
+                  {analysis.RESUMO_EXECUTIVO.CENARIO_PROVAVEL_30M}
+                </p>
+                <div className="bg-gray-800/50 rounded-lg p-4">
+                  <p className="text-sm text-gray-400">Níveis S/R Próximos</p>
+                  <p className="text-lg font-semibold text-yellow-400">
+                    {analysis.RESUMO_EXECUTIVO.NIVEL_SR_PROXIMO}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Grid de Análises */}
+            <div className="grid md:grid-cols-3 gap-6">
+              {/* Análise Macro 4H */}
+              <div className="bg-gray-800/50 backdrop-blur-sm rounded-2xl border border-gray-700 p-6">
+                <h3 className="text-lg font-bold mb-4 flex items-center gap-2">
+                  <span>📈</span> Macro (4H)
+                </h3>
+                <div className="space-y-3">
+                  <div>
+                    <p className="text-xs text-gray-400 uppercase tracking-wide">Zona S/R</p>
+                    <p className="text-sm font-semibold text-yellow-400">
+                      {analysis.MACRO_4H.S_R_ZONA}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-gray-400 uppercase tracking-wide">Contexto</p>
+                    <p className="text-sm text-gray-300">{analysis.MACRO_4H.S_R_CONTEXTO}</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Análise Tática 15M */}
+              <div className="bg-gray-800/50 backdrop-blur-sm rounded-2xl border border-gray-700 p-6">
+                <h3 className="text-lg font-bold mb-4 flex items-center gap-2">
+                  <span>⚡</span> Tática (15M)
+                </h3>
+                <div className="space-y-3">
+                  <div>
+                    <p className="text-xs text-gray-400 uppercase tracking-wide">Tendência</p>
+                    <p className="text-sm font-semibold">
+                      {analysis.ABA_15M.TENDENCIA_15M} ({analysis.ABA_15M.FORCA_TENDENCIA_15M})
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-gray-400 uppercase tracking-wide">MM20</p>
+                    <p className="text-sm text-gray-300">{analysis.ABA_15M.MM20_ACAO_15M}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-gray-400 uppercase tracking-wide">Pavios</p>
+                    <p className="text-sm text-gray-300">{analysis.ABA_15M.LEITURA_PAVIOS_15M}</p>
+                  </div>
+                  <div className="pt-2 border-t border-gray-700">
+                    <p className="text-xs text-gray-400 uppercase tracking-wide">Próxima Vela</p>
+                    <p className="text-lg font-bold flex items-center gap-2">
+                      <span className={getDirectionColor(analysis.ABA_15M.DIRECAO_15M)}>
+                        {analysis.ABA_15M.DIRECAO_15M}
+                      </span>
+                      <span className="text-sm text-gray-400">
+                        ({analysis.ABA_15M.PROBABILIDADE_15M})
+                      </span>
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Análise Micro 5M */}
+              <div className="bg-gray-800/50 backdrop-blur-sm rounded-2xl border border-gray-700 p-6">
+                <h3 className="text-lg font-bold mb-4 flex items-center gap-2">
+                  <span>🎲</span> Micro (5M)
+                </h3>
+                <div className="space-y-3">
+                  <div>
+                    <p className="text-xs text-gray-400 uppercase tracking-wide">Padrão</p>
+                    <p className="text-sm font-semibold">{analysis.ABA_5M.PADRAO_VELA_5M}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-gray-400 uppercase tracking-wide">MM20</p>
+                    <p className="text-sm text-gray-300">{analysis.ABA_5M.MM20_ACAO_5M}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-gray-400 uppercase tracking-wide">Pavios</p>
+                    <p className="text-sm text-gray-300">{analysis.ABA_5M.LEITURA_PAVIOS_5M}</p>
+                  </div>
+                  <div className="pt-2 border-t border-gray-700">
+                    <p className="text-xs text-gray-400 uppercase tracking-wide">Próxima Vela</p>
+                    <p className="text-lg font-bold flex items-center gap-2">
+                      <span className={getDirectionColor(analysis.ABA_5M.DIRECAO_5M)}>
+                        {analysis.ABA_5M.DIRECAO_5M}
+                      </span>
+                      <span className="text-sm text-gray-400">
+                        ({analysis.ABA_5M.PROBABILIDADE_5M})
+                      </span>
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Info Footer */}
+            <div className="bg-blue-900/20 border border-blue-500/30 rounded-lg p-4">
+              <p className="text-sm text-blue-300">
+                ℹ️ <strong>Nota:</strong> Esta análise é baseada em indicadores técnicos e não constitui
+                aconselhamento financeiro. Sempre faça sua própria pesquisa (DYOR) antes de tomar decisões de investimento.
+              </p>
+            </div>
+          </div>
+        )}
+
+        {/* Empty State */}
+        {!analysis && !loading && !error && (
+          <div className="text-center py-20">
+            <div className="text-6xl mb-4">📊</div>
+            <h3 className="text-xl font-semibold text-gray-300 mb-2">
+              Pronto para Analisar
+            </h3>
+            <p className="text-gray-400">
+              Selecione uma criptomoeda e clique em "Analisar" para começar
+            </p>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
