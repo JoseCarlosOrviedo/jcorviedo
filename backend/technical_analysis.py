@@ -1,0 +1,347 @@
+"""
+Módulo de Análise Técnica Multi-Timeframe
+Análise de velas com Price Action e MM20
+"""
+import ccxt
+import pandas as pd
+import numpy as np
+from ta.trend import SMAIndicator
+from typing import Dict, List, Tuple
+from datetime import datetime
+
+
+class TechnicalAnalyzer:
+    """Analisador técnico para criptomoedas"""
+    
+    def __init__(self):
+        self.exchange = ccxt.binance({
+            'enableRateLimit': True,
+            'options': {'defaultType': 'spot'}
+        })
+    
+    def fetch_ohlcv_data(self, symbol: str, timeframe: str, limit: int) -> pd.DataFrame:
+        """Busca dados OHLCV da Binance"""
+        try:
+            ohlcv = self.exchange.fetch_ohlcv(symbol, timeframe, limit=limit)
+            df = pd.DataFrame(ohlcv, columns=['timestamp', 'open', 'high', 'low', 'close', 'volume'])
+            df['timestamp'] = pd.to_datetime(df['timestamp'], unit='ms')
+            return df
+        except Exception as e:
+            raise Exception(f"Erro ao buscar dados: {str(e)}")
+    
+    def calculate_sma(self, df: pd.DataFrame, period: int = 20) -> pd.Series:
+        """Calcula Média Móvel Simples"""
+        sma = SMAIndicator(close=df['close'], window=period)
+        return sma.sma_indicator()
+    
+    def identify_support_resistance(self, df: pd.DataFrame) -> Dict:
+        """Identifica Suporte e Resistência baseado em topos e fundos"""
+        highs = df['high'].values
+        lows = df['low'].values
+        closes = df['close'].values
+        
+        # Encontrar topos (resistências) e fundos (suportes)
+        resistance_levels = []
+        support_levels = []
+        
+        for i in range(2, len(highs) - 2):
+            # Topo: high[i] > high[i-1] e high[i] > high[i+1]
+            if highs[i] > highs[i-1] and highs[i] > highs[i+1] and highs[i] > highs[i-2] and highs[i] > highs[i+2]:
+                resistance_levels.append(highs[i])
+            
+            # Fundo: low[i] < low[i-1] e low[i] < low[i+1]
+            if lows[i] < lows[i-1] and lows[i] < lows[i+1] and lows[i] < lows[i-2] and lows[i] < lows[i+2]:
+                support_levels.append(lows[i])
+        
+        current_price = closes[-1]
+        
+        # Encontrar S/R mais próximos
+        nearest_resistance = min([r for r in resistance_levels if r > current_price], default=None) if resistance_levels else None
+        nearest_support = max([s for s in support_levels if s < current_price], default=None) if support_levels else None
+        
+        # Determinar contexto
+        if nearest_resistance and nearest_support:
+            if abs(current_price - nearest_resistance) < abs(current_price - nearest_support):
+                context = f"Próximo à Resistência (${nearest_resistance:.2f})"
+            else:
+                context = f"Próximo ao Suporte (${nearest_support:.2f})"
+        elif nearest_resistance:
+            context = f"Abaixo da Resistência (${nearest_resistance:.2f})"
+        elif nearest_support:
+            context = f"Acima do Suporte (${nearest_support:.2f})"
+        else:
+            context = "Sem S/R claro próximo"
+        
+        zone = f"${nearest_support:.2f} - ${nearest_resistance:.2f}" if nearest_support and nearest_resistance else "N/A"
+        
+        return {
+            'zone': zone,
+            'context': context,
+            'support': nearest_support,
+            'resistance': nearest_resistance
+        }
+    
+    def identify_trend(self, df: pd.DataFrame) -> Tuple[str, str]:
+        """Identifica tendência baseada em topos e fundos"""
+        closes = df['close'].values
+        highs = df['high'].values
+        lows = df['low'].values
+        
+        # Analisar últimas 15 velas
+        recent_highs = highs[-15:]
+        recent_lows = lows[-15:]
+        
+        # Calcular topos e fundos
+        higher_highs = 0
+        lower_highs = 0
+        higher_lows = 0
+        lower_lows = 0
+        
+        for i in range(1, len(recent_highs)):
+            if recent_highs[i] > recent_highs[i-1]:
+                higher_highs += 1
+            else:
+                lower_highs += 1
+            
+            if recent_lows[i] > recent_lows[i-1]:
+                higher_lows += 1
+            else:
+                lower_lows += 1
+        
+        # Determinar tendência
+        if higher_highs > lower_highs and higher_lows > lower_lows:
+            trend = "Alta"
+            strength = "Forte" if (higher_highs + higher_lows) > 20 else "Normal"
+        elif lower_highs > higher_highs and lower_lows > higher_lows:
+            trend = "Baixa"
+            strength = "Forte" if (lower_highs + lower_lows) > 20 else "Normal"
+        else:
+            trend = "Lateral"
+            strength = "Indefinida"
+        
+        return trend, strength
+    
+    def analyze_wicks(self, df: pd.DataFrame, period: int = 10) -> str:
+        """Analisa pavios das velas para identificar pressão"""
+        recent = df.tail(period)
+        
+        upper_wicks = []
+        lower_wicks = []
+        body_sizes = []
+        
+        for _, row in recent.iterrows():
+            high, low, open_p, close = row['high'], row['low'], row['open'], row['close']
+            
+            body_size = abs(close - open_p)
+            upper_wick = high - max(open_p, close)
+            lower_wick = min(open_p, close) - low
+            
+            upper_wicks.append(upper_wick)
+            lower_wicks.append(lower_wick)
+            body_sizes.append(body_size)
+        
+        avg_upper = np.mean(upper_wicks)
+        avg_lower = np.mean(lower_wicks)
+        avg_body = np.mean(body_sizes)
+        
+        if avg_upper > avg_body * 0.5 and avg_upper > avg_lower:
+            return "Pavios superiores longos (Forte Pressão Vendedora - Rejeição de Alta)"
+        elif avg_lower > avg_body * 0.5 and avg_lower > avg_upper:
+            return "Pavios inferiores longos (Forte Pressão Compradora - Rejeição de Baixa)"
+        elif avg_upper > avg_body * 0.3:
+            return "Pavios superiores moderados (Pressão Vendedora Presente)"
+        elif avg_lower > avg_body * 0.3:
+            return "Pavios inferiores moderados (Pressão Compradora Presente)"
+        else:
+            return "Pavios equilibrados (Sem pressão clara)"
+    
+    def identify_candle_patterns(self, df: pd.DataFrame) -> str:
+        """Identifica padrões de velas nas últimas velas"""
+        last_3 = df.tail(3)
+        
+        if len(last_3) < 2:
+            return "Dados insuficientes"
+        
+        # Última e penúltima vela
+        prev = last_3.iloc[-2]
+        curr = last_3.iloc[-1]
+        
+        prev_body = abs(prev['close'] - prev['open'])
+        curr_body = abs(curr['close'] - curr['open'])
+        
+        prev_bullish = prev['close'] > prev['open']
+        curr_bullish = curr['close'] > curr['open']
+        
+        # Engolfo de Alta
+        if not prev_bullish and curr_bullish and curr_body > prev_body:
+            if curr['close'] > prev['open'] and curr['open'] < prev['close']:
+                return "Engolfo de Alta (Bullish Engulfing) - Sinal de Reversão para Alta"
+        
+        # Engolfo de Baixa
+        if prev_bullish and not curr_bullish and curr_body > prev_body:
+            if curr['close'] < prev['open'] and curr['open'] > prev['close']:
+                return "Engolfo de Baixa (Bearish Engulfing) - Sinal de Reversão para Baixa"
+        
+        # Doji
+        if curr_body < (curr['high'] - curr['low']) * 0.1:
+            return "Doji - Indecisão do Mercado"
+        
+        # Martelo
+        if curr_bullish:
+            lower_wick = curr['open'] - curr['low']
+            upper_wick = curr['high'] - curr['close']
+            if lower_wick > curr_body * 2 and upper_wick < curr_body * 0.3:
+                return "Martelo (Hammer) - Sinal de Alta"
+        
+        # Estrela Cadente
+        if not curr_bullish:
+            upper_wick = curr['high'] - curr['open']
+            lower_wick = curr['close'] - curr['low']
+            if upper_wick > curr_body * 2 and lower_wick < curr_body * 0.3:
+                return "Estrela Cadente (Shooting Star) - Sinal de Baixa"
+        
+        return "Sem padrão claro identificado"
+    
+    def analyze_mm20_action(self, df: pd.DataFrame, sma20: pd.Series) -> str:
+        """Analisa a ação do preço em relação à MM20"""
+        last_3 = df.tail(3)
+        sma_last_3 = sma20.tail(3)
+        
+        if len(last_3) < 3 or len(sma_last_3) < 3:
+            return "Dados insuficientes"
+        
+        closes = last_3['close'].values
+        smas = sma_last_3.values
+        
+        current_close = closes[-1]
+        current_sma = smas[-1]
+        prev_close = closes[-2]
+        prev_sma = smas[-2]
+        
+        # Cruzamento
+        if prev_close < prev_sma and current_close > current_sma:
+            return "Cruzou a MM20 para cima (Sinal de Compra)"
+        elif prev_close > prev_sma and current_close < current_sma:
+            return "Cruzou a MM20 para baixo (Sinal de Venda)"
+        
+        # Testando a MM20
+        if abs(current_close - current_sma) / current_sma < 0.002:  # Dentro de 0.2%
+            if current_close > current_sma:
+                return "Testando a MM20 por cima (Pode ser Suporte)"
+            else:
+                return "Testando a MM20 por baixo (Pode ser Resistência)"
+        
+        # Acima ou abaixo
+        if current_close > current_sma:
+            distance = ((current_close - current_sma) / current_sma) * 100
+            return f"Acima da MM20 (+{distance:.2f}%) - Tendência de Alta"
+        else:
+            distance = ((current_sma - current_close) / current_sma) * 100
+            return f"Abaixo da MM20 (-{distance:.2f}%) - Tendência de Baixa"
+    
+    def calculate_probability(self, trend: str, pattern: str, mm20_action: str, wick_analysis: str) -> Tuple[int, str]:
+        """Calcula probabilidade baseada em confluência de sinais"""
+        score = 0
+        
+        # Sinais de Alta
+        bullish_signals = ['Alta', 'Engolfo de Alta', 'Martelo', 'para cima', 'Compradora', 'inferiores']
+        # Sinais de Baixa
+        bearish_signals = ['Baixa', 'Engolfo de Baixa', 'Estrela Cadente', 'para baixo', 'Vendedora', 'superiores']
+        
+        bullish_count = sum(1 for signal in bullish_signals if signal in trend or signal in pattern or signal in mm20_action or signal in wick_analysis)
+        bearish_count = sum(1 for signal in bearish_signals if signal in trend or signal in pattern or signal in mm20_action or signal in wick_analysis)
+        
+        if bullish_count > bearish_count:
+            direction = "Verde"
+            score = min(50 + (bullish_count * 10), 95)
+        elif bearish_count > bullish_count:
+            direction = "Vermelha"
+            score = min(50 + (bearish_count * 10), 95)
+        else:
+            direction = "Neutra"
+            score = 50
+        
+        return score, direction
+    
+    def analyze_multi_timeframe(self, symbol: str = "BTC/USDT") -> Dict:
+        """Análise completa multi-timeframe"""
+        
+        # Buscar dados
+        data_4h = self.fetch_ohlcv_data(symbol, '4h', 30)
+        data_15m = self.fetch_ohlcv_data(symbol, '15m', 25)
+        data_5m = self.fetch_ohlcv_data(symbol, '5m', 20)
+        
+        current_price = data_5m['close'].iloc[-1]
+        
+        # --- ANÁLISE MACRO (4H) ---
+        sr_4h = self.identify_support_resistance(data_4h)
+        
+        # --- ANÁLISE TÁTICA (15M) ---
+        trend_15m, strength_15m = self.identify_trend(data_15m)
+        sma20_15m = self.calculate_sma(data_15m, 20)
+        mm20_action_15m = self.analyze_mm20_action(data_15m, sma20_15m)
+        wicks_15m = self.analyze_wicks(data_15m, 10)
+        prob_15m, direction_15m = self.calculate_probability(
+            trend_15m, "", mm20_action_15m, wicks_15m
+        )
+        
+        # --- ANÁLISE MICRO (5M) ---
+        pattern_5m = self.identify_candle_patterns(data_5m)
+        sma20_5m = self.calculate_sma(data_5m, 20)
+        mm20_action_5m = self.analyze_mm20_action(data_5m, sma20_5m)
+        wicks_5m = self.analyze_wicks(data_5m, 5)
+        trend_5m, strength_5m = self.identify_trend(data_5m)
+        prob_5m, direction_5m = self.calculate_probability(
+            trend_5m, pattern_5m, mm20_action_5m, wicks_5m
+        )
+        
+        # --- RESUMO EXECUTIVO ---
+        # Determinar intensidade geral
+        if direction_15m == direction_5m and direction_15m != "Neutra":
+            if prob_5m > 75:
+                intensity = f"{'Compra' if direction_5m == 'Verde' else 'Venda'} Forte"
+            else:
+                intensity = f"{'Compra' if direction_5m == 'Verde' else 'Venda'} Normal"
+        else:
+            intensity = "Indecisão"
+        
+        scenario = f"Tendência de {trend_15m} no 15m com {strength_15m.lower()} força. "
+        scenario += f"No 5m: {pattern_5m}. "
+        scenario += f"Probabilidade favorece vela {direction_5m.lower()}."
+        
+        return {
+            "ATIVO": symbol,
+            "PRECO_ATUAL": f"${current_price:.2f}",
+            "TIMESTAMP": datetime.now().isoformat(),
+            
+            "MACRO_4H": {
+                "S_R_ZONA": sr_4h['zone'],
+                "S_R_CONTEXTO": sr_4h['context']
+            },
+            
+            "ABA_15M": {
+                "PERIODO_ANALISADO": "Últimas 25 velas para tendência / 10 velas para padrões",
+                "TENDENCIA_15M": trend_15m,
+                "FORCA_TENDENCIA_15M": strength_15m,
+                "LEITURA_PAVIOS_15M": wicks_15m,
+                "MM20_ACAO_15M": mm20_action_15m,
+                "PROBABILIDADE_15M": f"{prob_15m}%",
+                "DIRECAO_15M": direction_15m
+            },
+            
+            "ABA_5M": {
+                "PERIODO_ANALISADO": "Foco nas últimas 5 velas (Gatilho)",
+                "PADRAO_VELA_5M": pattern_5m,
+                "FORCA_IMEDIATA_5M": strength_5m,
+                "LEITURA_PAVIOS_5M": wicks_5m,
+                "MM20_ACAO_5M": mm20_action_5m,
+                "PROBABILIDADE_5M": f"{prob_5m}%",
+                "DIRECAO_5M": direction_5m
+            },
+            
+            "RESUMO_EXECUTIVO": {
+                "CENARIO_PROVAVEL_30M": scenario,
+                "NIVEL_SR_PROXIMO": sr_4h['zone'],
+                "INTENSIDADE_GERAL": intensity
+            }
+        }
