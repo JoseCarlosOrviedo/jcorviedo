@@ -123,6 +123,24 @@ class TechnicalAnalyzer:
         sma = SMAIndicator(close=df['close'], window=period)
         return sma.sma_indicator()
     
+    def calculate_rsi(self, df: pd.DataFrame, period: int = 14) -> pd.Series:
+        """Calcula RSI (Relative Strength Index)"""
+        rsi = RSIIndicator(close=df['close'], window=period)
+        return rsi.rsi()
+    
+    def interpret_rsi(self, rsi_value: float) -> str:
+        """Interpreta o valor do RSI"""
+        if rsi_value < 30:
+            return f"RSI {rsi_value:.1f} - Sobrevenda (Sinal de Compra)"
+        elif rsi_value > 70:
+            return f"RSI {rsi_value:.1f} - Sobrecompra (Sinal de Venda)"
+        elif rsi_value < 40:
+            return f"RSI {rsi_value:.1f} - Próximo à Sobrevenda"
+        elif rsi_value > 60:
+            return f"RSI {rsi_value:.1f} - Próximo à Sobrecompra"
+        else:
+            return f"RSI {rsi_value:.1f} - Zona Neutra"
+    
     def identify_support_resistance(self, df: pd.DataFrame) -> Dict:
         """Identifica Suporte e Resistência baseado em topos e fundos"""
         highs = df['high'].values
