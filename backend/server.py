@@ -38,6 +38,16 @@ class StatusCheck(BaseModel):
 class StatusCheckCreate(BaseModel):
     client_name: str
 
+# Modelos para Análise Técnica
+class AnalyzeRequest(BaseModel):
+    symbol: str = "BTC/USDT"
+
+class SymbolResponse(BaseModel):
+    symbols: List[str]
+
+# Inicializar analisador técnico
+analyzer = TechnicalAnalyzer()
+
 # Add your routes to the router instead of directly to app
 @api_router.get("/")
 async def root():
