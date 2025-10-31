@@ -23,6 +23,23 @@ class TechnicalAnalyzer:
         self.active_exchange = None
         self._find_working_exchange()
     
+    def _find_working_exchange(self):
+        """Encontra um exchange que funcione na região atual"""
+        for exchange in self.exchanges:
+            try:
+                # Testar com uma requisição simples
+                exchange.fetch_ticker('BTC/USDT')
+                self.active_exchange = exchange
+                print(f"✓ Usando exchange: {exchange.name}")
+                return
+            except Exception as e:
+                print(f"✗ {exchange.name} não disponível: {str(e)[:100]}")
+                continue
+        
+        # Se nenhum funcionar, usar modo simulado
+        print("⚠ Nenhum exchange disponível, usando dados simulados")
+        self.active_exchange = None
+    
     def fetch_ohlcv_data(self, symbol: str, timeframe: str, limit: int) -> pd.DataFrame:
         """Busca dados OHLCV da Binance"""
         try:
