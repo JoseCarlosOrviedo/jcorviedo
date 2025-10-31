@@ -77,6 +77,33 @@ async def get_status_checks():
     
     return status_checks
 
+# Endpoints para Análise Técnica
+@api_router.get("/symbols", response_model=SymbolResponse)
+async def get_symbols():
+    """Retorna lista de criptomoedas disponíveis"""
+    symbols = [
+        "BTC/USDT",
+        "ETH/USDT",
+        "BNB/USDT",
+        "SOL/USDT",
+        "ADA/USDT",
+        "XRP/USDT",
+        "DOGE/USDT",
+        "DOT/USDT",
+        "MATIC/USDT",
+        "AVAX/USDT"
+    ]
+    return {"symbols": symbols}
+
+@api_router.post("/analyze")
+async def analyze_symbol(request: AnalyzeRequest) -> Dict[str, Any]:
+    """Realiza análise técnica multi-timeframe"""
+    try:
+        result = analyzer.analyze_multi_timeframe(request.symbol)
+        return result
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Erro na análise: {str(e)}")
+
 # Include the router in the main app
 app.include_router(api_router)
 
