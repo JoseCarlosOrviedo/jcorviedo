@@ -14,10 +14,14 @@ class TechnicalAnalyzer:
     """Analisador técnico para criptomoedas"""
     
     def __init__(self):
-        self.exchange = ccxt.binance({
-            'enableRateLimit': True,
-            'options': {'defaultType': 'spot'}
-        })
+        # Tentar múltiplos exchanges
+        self.exchanges = [
+            ccxt.kucoin({'enableRateLimit': True}),
+            ccxt.bybit({'enableRateLimit': True}),
+            ccxt.okx({'enableRateLimit': True}),
+        ]
+        self.active_exchange = None
+        self._find_working_exchange()
     
     def fetch_ohlcv_data(self, symbol: str, timeframe: str, limit: int) -> pd.DataFrame:
         """Busca dados OHLCV da Binance"""
