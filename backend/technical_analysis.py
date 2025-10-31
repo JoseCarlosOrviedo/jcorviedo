@@ -6,6 +6,7 @@ import ccxt
 import pandas as pd
 import numpy as np
 from ta.trend import SMAIndicator
+from ta.momentum import RSIIndicator
 from typing import Dict, List, Tuple
 from datetime import datetime
 
