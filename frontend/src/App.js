@@ -206,6 +206,20 @@ function App() {
                       <p className="text-sm font-bold">{analysis.ABA_15M.RSI_15M}</p>
                     </div>
                   </div>
+                  <div>
+                    <p className="text-xs text-gray-400 uppercase tracking-wide mb-2">Últimas 10 Velas</p>
+                    <div className="flex gap-1">
+                      {analysis.ABA_15M.HISTORICO_VELAS_15M.map((vela, idx) => (
+                        <div
+                          key={idx}
+                          className={`w-6 h-8 rounded ${
+                            vela.cor === 'verde' ? 'bg-green-500' : 'bg-red-500'
+                          } transition-all hover:scale-110 cursor-pointer`}
+                          title={`${vela.tipo.toUpperCase()}: ${vela.variacao > 0 ? '+' : ''}${vela.variacao}%`}
+                        />
+                      ))}
+                    </div>
+                  </div>
                   <div className="pt-2 border-t border-gray-700">
                     <p className="text-xs text-gray-400 uppercase tracking-wide">Próxima Vela</p>
                     <p className="text-lg font-bold flex items-center gap-2">
