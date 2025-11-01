@@ -383,6 +383,30 @@ class TechnicalAnalyzer:
         
         return score, direction
     
+    def get_candle_history(self, df: pd.DataFrame, count: int = 10) -> List[Dict]:
+        """Retorna histórico das últimas velas (alta/baixa)"""
+        last_candles = df.tail(count)
+        history = []
+        
+        for _, row in last_candles.iterrows():
+            candle_type = "alta" if row['close'] > row['open'] else "baixa"
+            color = "verde" if candle_type == "alta" else "vermelho"
+            
+            # Calcular variação percentual
+            variation = ((row['close'] - row['open']) / row['open']) * 100
+            
+            history.append({
+                "tipo": candle_type,
+                "cor": color,
+                "variacao": round(variation, 2),
+                "open": round(row['open'], 2),
+                "close": round(row['close'], 2),
+                "high": round(row['high'], 2),
+                "low": round(row['low'], 2)
+            })
+        
+        return history
+    
     def analyze_multi_timeframe(self, symbol: str = "BTC/USDT") -> Dict:
         """Análise completa multi-timeframe"""
         
