@@ -200,6 +200,12 @@ function App() {
                     <p className="text-xs text-gray-400 uppercase tracking-wide">Pavios</p>
                     <p className="text-sm text-gray-300">{analysis.ABA_15M.LEITURA_PAVIOS_15M}</p>
                   </div>
+                  <div>
+                    <p className="text-xs text-gray-400 uppercase tracking-wide mb-1">RSI (14)</p>
+                    <div className={`inline-block px-3 py-1 rounded-lg border ${getRSIColor(analysis.ABA_15M.RSI_15M_VALOR)}`}>
+                      <p className="text-sm font-bold">{analysis.ABA_15M.RSI_15M}</p>
+                    </div>
+                  </div>
                   <div className="pt-2 border-t border-gray-700">
                     <p className="text-xs text-gray-400 uppercase tracking-wide">Próxima Vela</p>
                     <p className="text-lg font-bold flex items-center gap-2">
