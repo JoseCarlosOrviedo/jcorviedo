@@ -479,6 +479,7 @@ class TechnicalAnalyzer:
                 "MM20_ACAO_15M": mm20_action_15m,
                 "RSI_15M": rsi_15m_interpretation,
                 "RSI_15M_VALOR": round(rsi_15m_value, 1),
+                "HISTORICO_VELAS_15M": candle_history_15m,
                 "PROBABILIDADE_15M": f"{prob_15m}%",
                 "DIRECAO_15M": direction_15m
             },
@@ -491,6 +492,7 @@ class TechnicalAnalyzer:
                 "MM20_ACAO_5M": mm20_action_5m,
                 "RSI_5M": rsi_5m_interpretation,
                 "RSI_5M_VALOR": round(rsi_5m_value, 1),
+                "HISTORICO_VELAS_5M": candle_history_5m,
                 "PROBABILIDADE_5M": f"{prob_5m}%",
                 "DIRECAO_5M": direction_5m
             },
