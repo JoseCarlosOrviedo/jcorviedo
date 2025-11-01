@@ -38,6 +38,14 @@ function App() {
     return 'bg-yellow-500';
   };
 
+  const getRSIColor = (rsiValue) => {
+    if (rsiValue < 30) return 'text-green-400 bg-green-900/30 border-green-500';
+    if (rsiValue > 70) return 'text-red-400 bg-red-900/30 border-red-500';
+    if (rsiValue < 40) return 'text-green-300 bg-green-900/20 border-green-600';
+    if (rsiValue > 60) return 'text-red-300 bg-red-900/20 border-red-600';
+    return 'text-yellow-400 bg-yellow-900/20 border-yellow-600';
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 text-white">
       {/* Header */}
