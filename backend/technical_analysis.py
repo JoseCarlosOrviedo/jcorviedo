@@ -451,6 +451,8 @@ class TechnicalAnalyzer:
                 "FORCA_TENDENCIA_15M": strength_15m,
                 "LEITURA_PAVIOS_15M": wicks_15m,
                 "MM20_ACAO_15M": mm20_action_15m,
+                "RSI_15M": rsi_15m_interpretation,
+                "RSI_15M_VALOR": round(rsi_15m_value, 1),
                 "PROBABILIDADE_15M": f"{prob_15m}%",
                 "DIRECAO_15M": direction_15m
             },
@@ -461,6 +463,8 @@ class TechnicalAnalyzer:
                 "FORCA_IMEDIATA_5M": strength_5m,
                 "LEITURA_PAVIOS_5M": wicks_5m,
                 "MM20_ACAO_5M": mm20_action_5m,
+                "RSI_5M": rsi_5m_interpretation,
+                "RSI_5M_VALOR": round(rsi_5m_value, 1),
                 "PROBABILIDADE_5M": f"{prob_5m}%",
                 "DIRECAO_5M": direction_5m
             },
