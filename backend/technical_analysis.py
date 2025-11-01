@@ -428,6 +428,7 @@ class TechnicalAnalyzer:
         rsi_15m_interpretation = self.interpret_rsi(rsi_15m_value)
         mm20_action_15m = self.analyze_mm20_action(data_15m, sma20_15m)
         wicks_15m = self.analyze_wicks(data_15m, 10)
+        candle_history_15m = self.get_candle_history(data_15m, 10)
         prob_15m, direction_15m = self.calculate_probability(
             trend_15m, "", mm20_action_15m, wicks_15m, rsi_15m_value
         )
@@ -441,6 +442,7 @@ class TechnicalAnalyzer:
         mm20_action_5m = self.analyze_mm20_action(data_5m, sma20_5m)
         wicks_5m = self.analyze_wicks(data_5m, 5)
         trend_5m, strength_5m = self.identify_trend(data_5m)
+        candle_history_5m = self.get_candle_history(data_5m, 10)
         prob_5m, direction_5m = self.calculate_probability(
             trend_5m, pattern_5m, mm20_action_5m, wicks_5m, rsi_5m_value
         )
