@@ -334,6 +334,50 @@ function App() {
                     </div>
                   </div>
                   <div>
+                    <p className="text-xs text-gray-400 uppercase tracking-wide mb-2">Bandas de Bollinger</p>
+                    <div className="bg-gray-700/30 rounded-lg p-3 space-y-1 text-xs">
+                      <div className="flex justify-between">
+                        <span className="text-gray-400">Superior:</span>
+                        <span className="text-red-400 font-semibold">${analysis.ABA_15M.BOLLINGER_15M.upper}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-gray-400">Média:</span>
+                        <span className="text-blue-400 font-semibold">${analysis.ABA_15M.BOLLINGER_15M.middle}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-gray-400">Inferior:</span>
+                        <span className="text-green-400 font-semibold">${analysis.ABA_15M.BOLLINGER_15M.lower}</span>
+                      </div>
+                      <div className="pt-2 border-t border-gray-600">
+                        <p className="text-gray-300">{analysis.ABA_15M.BOLLINGER_15M.position}</p>
+                        <p className="text-yellow-400 mt-1">{analysis.ABA_15M.BOLLINGER_15M.volatility}</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div>
+                    <p className="text-xs text-gray-400 uppercase tracking-wide mb-2">Fractals</p>
+                    <div className="bg-gray-700/30 rounded-lg p-3 text-xs space-y-1">
+                      <div className="flex justify-between">
+                        <span className="text-gray-400">Fractals de Alta:</span>
+                        <span className="text-green-400 font-semibold">{analysis.ABA_15M.FRACTALS_15M.total_high}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-gray-400">Fractals de Baixa:</span>
+                        <span className="text-red-400 font-semibold">{analysis.ABA_15M.FRACTALS_15M.total_low}</span>
+                      </div>
+                      {analysis.ABA_15M.FRACTALS_15M.last_fractal_high && (
+                        <div className="pt-1 border-t border-gray-600">
+                          <p className="text-green-400">↑ Último Alta: ${analysis.ABA_15M.FRACTALS_15M.last_fractal_high.price.toFixed(2)}</p>
+                        </div>
+                      )}
+                      {analysis.ABA_15M.FRACTALS_15M.last_fractal_low && (
+                        <div>
+                          <p className="text-red-400">↓ Último Baixa: ${analysis.ABA_15M.FRACTALS_15M.last_fractal_low.price.toFixed(2)}</p>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                  <div>
                     <p className="text-xs text-gray-400 uppercase tracking-wide mb-2">Últimas 10 Velas</p>
                     <div className="flex gap-1">
                       {analysis.ABA_15M.HISTORICO_VELAS_15M.map((vela, idx) => (
