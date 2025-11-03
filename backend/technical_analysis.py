@@ -656,8 +656,6 @@ class TechnicalAnalyzer:
                 "RSI_15M_90_10_VALOR": round(rsi_15m_90_10_value, 1),
                 "RSI_15M_90_10_P5": rsi_15m_90_10_p5_interpretation,
                 "RSI_15M_90_10_P5_VALOR": round(rsi_15m_90_10_p5_value, 1),
-                "FRACTALS_15M": fractals_15m,
-                "BOLLINGER_15M": bollinger_15m,
                 "HISTORICO_VELAS_15M": candle_history_15m,
                 "PROBABILIDADE_ATUAL_15M": f"{prob_atual_15m}%",
                 "DIRECAO_ATUAL_15M": direction_atual_15m,
