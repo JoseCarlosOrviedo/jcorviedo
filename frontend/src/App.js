@@ -108,6 +108,14 @@ function App() {
     return 'text-yellow-400 bg-yellow-900/20 border-yellow-600';
   };
 
+  const getRSI9010Color = (rsiValue) => {
+    if (rsiValue < 10) return 'text-green-500 bg-green-900/40 border-green-400';
+    if (rsiValue > 90) return 'text-red-500 bg-red-900/40 border-red-400';
+    if (rsiValue < 20) return 'text-green-300 bg-green-900/20 border-green-600';
+    if (rsiValue > 80) return 'text-red-300 bg-red-900/20 border-red-600';
+    return 'text-yellow-400 bg-yellow-900/20 border-yellow-600';
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 text-white">
       {/* Header */}
