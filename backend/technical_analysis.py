@@ -474,8 +474,6 @@ class TechnicalAnalyzer:
         scenario = f"Tendência de {trend_15m} no 15m com {strength_15m.lower()} força. "
         scenario += f"No 5m: {pattern_5m}. "
         scenario += f"Probabilidade favorece vela {direction_proxima_5m.lower()}."
-        scenario += f"No 5m: {pattern_5m}. "
-        scenario += f"Probabilidade favorece vela {direction_5m.lower()}."
         
         return {
             "ATIVO": symbol,
