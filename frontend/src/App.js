@@ -326,6 +326,12 @@ function App() {
                         <p className="text-sm font-bold">{analysis.ABA_15M.RSI_15M_90_10}</p>
                       </div>
                     </div>
+                    <div>
+                      <p className="text-xs text-gray-400 uppercase tracking-wide mb-1">RSI 90/10 (5)</p>
+                      <div className={`inline-block px-3 py-1 rounded-lg border ${getRSI9010Color(analysis.ABA_15M.RSI_15M_90_10_P5_VALOR)}`}>
+                        <p className="text-sm font-bold">{analysis.ABA_15M.RSI_15M_90_10_P5}</p>
+                      </div>
+                    </div>
                   </div>
                   <div>
                     <p className="text-xs text-gray-400 uppercase tracking-wide mb-2">Últimas 10 Velas</p>
