@@ -128,46 +128,91 @@ function App() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Control Panel */}
         <div className="bg-gray-800/50 backdrop-blur-sm rounded-2xl border border-gray-700 p-6 mb-8">
-          <div className="flex flex-col sm:flex-row gap-4 items-end">
-            <div className="flex-1">
-              <label className="block text-sm font-medium text-gray-300 mb-2">
-                Selecione a Criptomoeda
-              </label>
-              <select
-                value={symbol}
-                onChange={(e) => setSymbol(e.target.value)}
-                className="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-3 text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                data-testid="symbol-select"
+          <div className="flex flex-col gap-4">
+            <div className="flex flex-col sm:flex-row gap-4 items-end">
+              <div className="flex-1">
+                <label className="block text-sm font-medium text-gray-300 mb-2">
+                  Selecione a Criptomoeda
+                </label>
+                <select
+                  value={symbol}
+                  onChange={(e) => setSymbol(e.target.value)}
+                  className="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-3 text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  data-testid="symbol-select"
+                >
+                  <option value="BTC/USDT">Bitcoin (BTC/USDT)</option>
+                  <option value="ETH/USDT">Ethereum (ETH/USDT)</option>
+                  <option value="BNB/USDT">Binance Coin (BNB/USDT)</option>
+                  <option value="SOL/USDT">Solana (SOL/USDT)</option>
+                  <option value="ADA/USDT">Cardano (ADA/USDT)</option>
+                  <option value="XRP/USDT">Ripple (XRP/USDT)</option>
+                  <option value="DOGE/USDT">Dogecoin (DOGE/USDT)</option>
+                  <option value="DOT/USDT">Polkadot (DOT/USDT)</option>
+                  <option value="MATIC/USDT">Polygon (MATIC/USDT)</option>
+                  <option value="AVAX/USDT">Avalanche (AVAX/USDT)</option>
+                </select>
+              </div>
+              <button
+                onClick={analyzeSymbol}
+                disabled={loading}
+                className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 disabled:from-gray-600 disabled:to-gray-600 text-white font-semibold px-8 py-3 rounded-lg transition-all duration-200 transform hover:scale-105 disabled:scale-100 shadow-lg"
+                data-testid="analyze-button"
               >
-                <option value="BTC/USDT">Bitcoin (BTC/USDT)</option>
-                <option value="ETH/USDT">Ethereum (ETH/USDT)</option>
-                <option value="BNB/USDT">Binance Coin (BNB/USDT)</option>
-                <option value="SOL/USDT">Solana (SOL/USDT)</option>
-                <option value="ADA/USDT">Cardano (ADA/USDT)</option>
-                <option value="XRP/USDT">Ripple (XRP/USDT)</option>
-                <option value="DOGE/USDT">Dogecoin (DOGE/USDT)</option>
-                <option value="DOT/USDT">Polkadot (DOT/USDT)</option>
-                <option value="MATIC/USDT">Polygon (MATIC/USDT)</option>
-                <option value="AVAX/USDT">Avalanche (AVAX/USDT)</option>
-              </select>
+                {loading ? (
+                  <span className="flex items-center gap-2">
+                    <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+                    </svg>
+                    Analisando...
+                  </span>
+                ) : (
+                  '🔍 Analisar'
+                )}
+              </button>
             </div>
-            <button
-              onClick={analyzeSymbol}
-              disabled={loading}
-              className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 disabled:from-gray-600 disabled:to-gray-600 text-white font-semibold px-8 py-3 rounded-lg transition-all duration-200 transform hover:scale-105 disabled:scale-100 shadow-lg"
-              data-testid="analyze-button"
-            >
-              {loading ? (
-                <span className="flex items-center gap-2">
-                  <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-                  </svg>
-                  Analisando...
-                </span>
-              ) : (
-                '🔍 Analisar'
+            
+            {/* Auto Update Toggle */}
+            <div className="flex items-center justify-between bg-gray-700/50 rounded-lg p-4 border border-gray-600">
+              <div className="flex items-center gap-3">
+                <button
+                  onClick={() => setAutoUpdate(!autoUpdate)}
+                  className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
+                    autoUpdate ? 'bg-blue-600' : 'bg-gray-600'
+                  }`}
+                >
+                  <span
+                    className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                      autoUpdate ? 'translate-x-6' : 'translate-x-1'
+                    }`}
+                  />
+                </button>
+                <div>
+                  <p className="text-sm font-medium text-white">Atualização Automática</p>
+                  <p className="text-xs text-gray-400">Atualiza 50s antes da vela 5m fechar</p>
+                </div>
+              </div>
+              
+              {autoUpdate && timeToNextCandle !== null && (
+                <div className="flex items-center gap-3">
+                  <div className="text-right">
+                    <p className="text-xs text-gray-400">Próxima atualização em:</p>
+                    <p className={`text-lg font-bold ${
+                      timeToNextCandle <= 50 ? 'text-green-400 animate-pulse' : 'text-blue-400'
+                    }`}>
+                      {formatTime(timeToNextCandle)}
+                    </p>
+                  </div>
+                  {timeToNextCandle <= 50 && (
+                    <div className="flex items-center gap-1">
+                      <div className="animate-ping h-2 w-2 rounded-full bg-green-500"></div>
+                      <span className="text-xs text-green-400 font-semibold">Atualizando...</span>
+                    </div>
+                  )}
+                </div>
               )}
+            </div>
+          </div>
             </button>
           </div>
         </div>
