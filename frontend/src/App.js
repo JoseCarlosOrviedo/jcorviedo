@@ -313,10 +313,18 @@ function App() {
                     <p className="text-xs text-gray-400 uppercase tracking-wide">Pavios</p>
                     <p className="text-sm text-gray-300">{analysis.ABA_15M.LEITURA_PAVIOS_15M}</p>
                   </div>
-                  <div>
-                    <p className="text-xs text-gray-400 uppercase tracking-wide mb-1">RSI (14)</p>
-                    <div className={`inline-block px-3 py-1 rounded-lg border ${getRSIColor(analysis.ABA_15M.RSI_15M_VALOR)}`}>
-                      <p className="text-sm font-bold">{analysis.ABA_15M.RSI_15M}</p>
+                  <div className="space-y-2">
+                    <div>
+                      <p className="text-xs text-gray-400 uppercase tracking-wide mb-1">RSI 80/20 (14)</p>
+                      <div className={`inline-block px-3 py-1 rounded-lg border ${getRSIColor(analysis.ABA_15M.RSI_15M_VALOR)}`}>
+                        <p className="text-sm font-bold">{analysis.ABA_15M.RSI_15M}</p>
+                      </div>
+                    </div>
+                    <div>
+                      <p className="text-xs text-gray-400 uppercase tracking-wide mb-1">RSI 90/10 (14)</p>
+                      <div className={`inline-block px-3 py-1 rounded-lg border ${getRSI9010Color(analysis.ABA_15M.RSI_15M_90_10_VALOR)}`}>
+                        <p className="text-sm font-bold">{analysis.ABA_15M.RSI_15M_90_10}</p>
+                      </div>
                     </div>
                   </div>
                   <div>
