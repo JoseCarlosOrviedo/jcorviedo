@@ -128,18 +128,31 @@ class TechnicalAnalyzer:
         rsi = RSIIndicator(close=df['close'], window=period)
         return rsi.rsi()
     
-    def interpret_rsi(self, rsi_value: float) -> str:
-        """Interpreta o valor do RSI"""
-        if rsi_value < 20:
-            return f"RSI {rsi_value:.1f} - Sobrevenda (Sinal de Compra)"
-        elif rsi_value > 80:
-            return f"RSI {rsi_value:.1f} - Sobrecompra (Sinal de Venda)"
-        elif rsi_value < 30:
-            return f"RSI {rsi_value:.1f} - Próximo à Sobrevenda"
-        elif rsi_value > 70:
-            return f"RSI {rsi_value:.1f} - Próximo à Sobrecompra"
-        else:
-            return f"RSI {rsi_value:.1f} - Zona Neutra"
+    def interpret_rsi(self, rsi_value: float, level_type: str = "80/20") -> str:
+        """Interpreta o valor do RSI com níveis configuráveis"""
+        if level_type == "80/20":
+            if rsi_value < 20:
+                return f"RSI {rsi_value:.1f} - Sobrevenda (Sinal de Compra)"
+            elif rsi_value > 80:
+                return f"RSI {rsi_value:.1f} - Sobrecompra (Sinal de Venda)"
+            elif rsi_value < 30:
+                return f"RSI {rsi_value:.1f} - Próximo à Sobrevenda"
+            elif rsi_value > 70:
+                return f"RSI {rsi_value:.1f} - Próximo à Sobrecompra"
+            else:
+                return f"RSI {rsi_value:.1f} - Zona Neutra"
+        elif level_type == "90/10":
+            if rsi_value < 10:
+                return f"RSI {rsi_value:.1f} - Sobrevenda Extrema (Sinal Forte de Compra)"
+            elif rsi_value > 90:
+                return f"RSI {rsi_value:.1f} - Sobrecompra Extrema (Sinal Forte de Venda)"
+            elif rsi_value < 20:
+                return f"RSI {rsi_value:.1f} - Próximo à Sobrevenda Extrema"
+            elif rsi_value > 80:
+                return f"RSI {rsi_value:.1f} - Próximo à Sobrecompra Extrema"
+            else:
+                return f"RSI {rsi_value:.1f} - Zona Neutra"
+        return f"RSI {rsi_value:.1f}"
     
     def identify_support_resistance(self, df: pd.DataFrame) -> Dict:
         """Identifica Suporte e Resistência baseado em topos e fundos"""
