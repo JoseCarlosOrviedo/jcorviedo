@@ -539,6 +539,12 @@ class TechnicalAnalyzer:
         wicks_15m = self.analyze_wicks(data_15m, 10)
         candle_history_15m = self.get_candle_history(data_15m, 10)
         
+        # Fractals 15M
+        fractals_15m = self.identify_fractals(data_15m)
+        
+        # Bandas de Bollinger 15M
+        bollinger_15m = self.calculate_bollinger_bands(data_15m, 20, 2)
+        
         # Probabilidade para vela atual (última vela ainda em andamento)
         prob_atual_15m, direction_atual_15m = self.calculate_probability(
             trend_15m, "", mm20_action_15m, wicks_15m, rsi_15m_value
