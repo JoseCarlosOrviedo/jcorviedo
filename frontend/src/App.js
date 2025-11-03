@@ -487,7 +487,7 @@ function App() {
         <button
           onClick={analyzeSymbol}
           disabled={loading}
-          className="fixed bottom-8 right-8 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 disabled:from-gray-600 disabled:to-gray-600 text-white font-bold p-4 rounded-full shadow-2xl transition-all duration-200 transform hover:scale-110 disabled:scale-100 z-50"
+          className="fixed bottom-[3.25rem] right-8 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 disabled:from-gray-600 disabled:to-gray-600 text-white font-bold p-4 rounded-full shadow-2xl transition-all duration-200 transform hover:scale-110 disabled:scale-100 z-50"
           title="Atualizar Análise"
         >
           {loading ? (
