@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import '@/App.css';
 import axios from 'axios';
 
@@ -10,6 +10,28 @@ function App() {
   const [analysis, setAnalysis] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [autoUpdate, setAutoUpdate] = useState(false);
+  const [timeToNextCandle, setTimeToNextCandle] = useState(null);
+  const intervalRef = useRef(null);
+  const autoUpdateRef = useRef(null);
+
+  // Calcular tempo até a próxima vela de 5m
+  const calculateTimeToNextCandle = () => {
+    const now = new Date();
+    const minutes = now.getMinutes();
+    const seconds = now.getSeconds();
+    
+    // Calcular minutos até próxima vela de 5m (0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55)
+    const currentCandleMinute = Math.floor(minutes / 5) * 5;
+    const nextCandleMinute = currentCandleMinute + 5;
+    
+    // Segundos totais até a próxima vela
+    const minutesToNext = nextCandleMinute - minutes - 1;
+    const secondsToNext = 60 - seconds;
+    const totalSeconds = (minutesToNext * 60) + secondsToNext;
+    
+    return totalSeconds;
+  };
 
   const analyzeSymbol = async () => {
     setLoading(true);
@@ -22,6 +44,46 @@ function App() {
     } finally {
       setLoading(false);
     }
+  };
+
+  // Efeito para atualização automática
+  useEffect(() => {
+    if (autoUpdate) {
+      // Atualizar o countdown a cada segundo
+      intervalRef.current = setInterval(() => {
+        const timeLeft = calculateTimeToNextCandle();
+        setTimeToNextCandle(timeLeft);
+        
+        // Executar análise quando faltar 50 segundos
+        if (timeLeft === 50) {
+          analyzeSymbol();
+        }
+      }, 1000);
+      
+      // Inicializar o tempo
+      setTimeToNextCandle(calculateTimeToNextCandle());
+      
+      return () => {
+        if (intervalRef.current) {
+          clearInterval(intervalRef.current);
+        }
+      };
+    } else {
+      // Limpar intervalo quando desativar
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+        intervalRef.current = null;
+      }
+      setTimeToNextCandle(null);
+    }
+  }, [autoUpdate, symbol]);
+
+  // Formatar tempo para exibição
+  const formatTime = (seconds) => {
+    if (seconds === null) return '--:--';
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
   };
 
   const getDirectionColor = (direction) => {
