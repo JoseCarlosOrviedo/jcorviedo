@@ -155,6 +155,88 @@ class TechnicalAnalyzer:
                 return f"RSI {rsi_value:.1f} - Zona Neutra"
         return f"RSI {rsi_value:.1f}"
     
+    def identify_fractals(self, df: pd.DataFrame) -> Dict:
+        """Identifica Fractals (pontos de reversão) - padrão de 5 velas"""
+        highs = df['high'].values
+        lows = df['low'].values
+        
+        fractals_high = []
+        fractals_low = []
+        
+        # Precisa de pelo menos 5 velas
+        if len(df) < 5:
+            return {"fractals_high": [], "fractals_low": [], "last_fractal_high": None, "last_fractal_low": None}
+        
+        # Identificar fractals (padrão de 5 velas)
+        for i in range(2, len(highs) - 2):
+            # Fractal de Alta: máxima do meio é maior que as 2 anteriores e 2 posteriores
+            if (highs[i] > highs[i-1] and highs[i] > highs[i-2] and 
+                highs[i] > highs[i+1] and highs[i] > highs[i+2]):
+                fractals_high.append({"index": i, "price": highs[i]})
+            
+            # Fractal de Baixa: mínima do meio é menor que as 2 anteriores e 2 posteriores
+            if (lows[i] < lows[i-1] and lows[i] < lows[i-2] and 
+                lows[i] < lows[i+1] and lows[i] < lows[i+2]):
+                fractals_low.append({"index": i, "price": lows[i]})
+        
+        last_fractal_high = fractals_high[-1] if fractals_high else None
+        last_fractal_low = fractals_low[-1] if fractals_low else None
+        
+        return {
+            "fractals_high": fractals_high[-3:],  # Últimos 3 fractals de alta
+            "fractals_low": fractals_low[-3:],    # Últimos 3 fractals de baixa
+            "last_fractal_high": last_fractal_high,
+            "last_fractal_low": last_fractal_low,
+            "total_high": len(fractals_high),
+            "total_low": len(fractals_low)
+        }
+    
+    def calculate_bollinger_bands(self, df: pd.DataFrame, period: int = 20, std_dev: int = 2) -> Dict:
+        """Calcula Bandas de Bollinger"""
+        bb = BollingerBands(close=df['close'], window=period, window_dev=std_dev)
+        
+        bb_upper = bb.bollinger_hband()
+        bb_middle = bb.bollinger_mavg()
+        bb_lower = bb.bollinger_lband()
+        
+        current_price = df['close'].iloc[-1]
+        upper = bb_upper.iloc[-1]
+        middle = bb_middle.iloc[-1]
+        lower = bb_lower.iloc[-1]
+        
+        # Calcular largura das bandas (volatilidade)
+        bb_width = ((upper - lower) / middle) * 100
+        
+        # Determinar posição do preço
+        if current_price > upper:
+            position = f"Acima da Banda Superior (${upper:.2f}) - Sobrecompra Possível"
+        elif current_price < lower:
+            position = f"Abaixo da Banda Inferior (${lower:.2f}) - Sobrevenda Possível"
+        elif current_price > middle:
+            distance_to_upper = ((upper - current_price) / current_price) * 100
+            position = f"Entre Média e Superior ({distance_to_upper:.1f}% da superior)"
+        else:
+            distance_to_lower = ((current_price - lower) / current_price) * 100
+            position = f"Entre Inferior e Média ({distance_to_lower:.1f}% da inferior)"
+        
+        # Análise de volatilidade
+        if bb_width < 2:
+            volatility = "Squeeze (Contração) - Possível Breakout Próximo"
+        elif bb_width > 6:
+            volatility = "Expansão Forte - Alta Volatilidade"
+        else:
+            volatility = "Volatilidade Normal"
+        
+        return {
+            "upper": round(upper, 2),
+            "middle": round(middle, 2),
+            "lower": round(lower, 2),
+            "current_price": round(current_price, 2),
+            "position": position,
+            "width_percent": round(bb_width, 2),
+            "volatility": volatility
+        }
+    
     def identify_support_resistance(self, df: pd.DataFrame) -> Dict:
         """Identifica Suporte e Resistência baseado em topos e fundos"""
         highs = df['high'].values
