@@ -437,15 +437,20 @@ class TechnicalAnalyzer:
         trend_15m, strength_15m = self.identify_trend(data_15m)
         sma20_15m = self.calculate_sma(data_15m, 20)
         
-        # RSI 80/20
+        # RSI 80/20 (período 14)
         rsi_15m = self.calculate_rsi(data_15m, 14)
         rsi_15m_value = rsi_15m.iloc[-1]
         rsi_15m_interpretation = self.interpret_rsi(rsi_15m_value, "80/20")
         
-        # RSI 90/10
+        # RSI 90/10 (período 14)
         rsi_15m_90_10 = self.calculate_rsi(data_15m, 14)
         rsi_15m_90_10_value = rsi_15m_90_10.iloc[-1]
         rsi_15m_90_10_interpretation = self.interpret_rsi(rsi_15m_90_10_value, "90/10")
+        
+        # RSI 90/10 (período 5)
+        rsi_15m_90_10_p5 = self.calculate_rsi(data_15m, 5)
+        rsi_15m_90_10_p5_value = rsi_15m_90_10_p5.iloc[-1]
+        rsi_15m_90_10_p5_interpretation = self.interpret_rsi(rsi_15m_90_10_p5_value, "90/10")
         
         mm20_action_15m = self.analyze_mm20_action(data_15m, sma20_15m)
         wicks_15m = self.analyze_wicks(data_15m, 10)
@@ -465,15 +470,20 @@ class TechnicalAnalyzer:
         pattern_5m = self.identify_candle_patterns(data_5m)
         sma20_5m = self.calculate_sma(data_5m, 20)
         
-        # RSI 80/20
+        # RSI 80/20 (período 14)
         rsi_5m = self.calculate_rsi(data_5m, 14)
         rsi_5m_value = rsi_5m.iloc[-1]
         rsi_5m_interpretation = self.interpret_rsi(rsi_5m_value, "80/20")
         
-        # RSI 90/10
+        # RSI 90/10 (período 14)
         rsi_5m_90_10 = self.calculate_rsi(data_5m, 14)
         rsi_5m_90_10_value = rsi_5m_90_10.iloc[-1]
         rsi_5m_90_10_interpretation = self.interpret_rsi(rsi_5m_90_10_value, "90/10")
+        
+        # RSI 90/10 (período 5)
+        rsi_5m_90_10_p5 = self.calculate_rsi(data_5m, 5)
+        rsi_5m_90_10_p5_value = rsi_5m_90_10_p5.iloc[-1]
+        rsi_5m_90_10_p5_interpretation = self.interpret_rsi(rsi_5m_90_10_p5_value, "90/10")
         
         mm20_action_5m = self.analyze_mm20_action(data_5m, sma20_5m)
         wicks_5m = self.analyze_wicks(data_5m, 5)
