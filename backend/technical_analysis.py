@@ -675,8 +675,6 @@ class TechnicalAnalyzer:
                 "RSI_5M_90_10_VALOR": round(rsi_5m_90_10_value, 1),
                 "RSI_5M_90_10_P5": rsi_5m_90_10_p5_interpretation,
                 "RSI_5M_90_10_P5_VALOR": round(rsi_5m_90_10_p5_value, 1),
-                "FRACTALS_5M": fractals_5m,
-                "BOLLINGER_5M": bollinger_5m,
                 "HISTORICO_VELAS_5M": candle_history_5m,
                 "PROBABILIDADE_ATUAL_5M": f"{prob_atual_5m}%",
                 "DIRECAO_ATUAL_5M": direction_atual_5m,
