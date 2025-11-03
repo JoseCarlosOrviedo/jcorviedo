@@ -275,7 +275,7 @@ function App() {
                   </div>
                   <div>
                     <p className="text-xs text-gray-400 uppercase tracking-wide mb-2">Últimas 10 Velas</p>
-                    <div className="flex gap-1 mb-2">
+                    <div className="flex gap-1">
                       {analysis.ABA_5M.HISTORICO_VELAS_5M.map((vela, idx) => (
                         <div
                           key={idx}
@@ -286,8 +286,6 @@ function App() {
                         />
                       ))}
                     </div>
-                    {/* Gráfico de Linha */}
-                    <MiniChart data={analysis.ABA_5M.HISTORICO_VELAS_5M} timeframe="5M" />
                   </div>
                   <div className="pt-2 border-t border-gray-700 space-y-2">
                     {/* Vela Atual */}
