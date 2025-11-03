@@ -318,11 +318,6 @@ function App() {
                       </div>
                     </div>
                   </div>
-                      <span className="text-sm text-gray-400">
-                        ({analysis.ABA_5M.PROBABILIDADE_5M})
-                      </span>
-                    </p>
-                  </div>
                 </div>
               </div>
             </div>
