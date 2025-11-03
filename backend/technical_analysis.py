@@ -496,8 +496,10 @@ class TechnicalAnalyzer:
                 "RSI_15M": rsi_15m_interpretation,
                 "RSI_15M_VALOR": round(rsi_15m_value, 1),
                 "HISTORICO_VELAS_15M": candle_history_15m,
-                "PROBABILIDADE_15M": f"{prob_15m}%",
-                "DIRECAO_15M": direction_15m
+                "PROBABILIDADE_ATUAL_15M": f"{prob_atual_15m}%",
+                "DIRECAO_ATUAL_15M": direction_atual_15m,
+                "PROBABILIDADE_PROXIMA_15M": f"{prob_proxima_15m}%",
+                "DIRECAO_PROXIMA_15M": direction_proxima_15m
             },
             
             "ABA_5M": {
@@ -509,8 +511,10 @@ class TechnicalAnalyzer:
                 "RSI_5M": rsi_5m_interpretation,
                 "RSI_5M_VALOR": round(rsi_5m_value, 1),
                 "HISTORICO_VELAS_5M": candle_history_5m,
-                "PROBABILIDADE_5M": f"{prob_5m}%",
-                "DIRECAO_5M": direction_5m
+                "PROBABILIDADE_ATUAL_5M": f"{prob_atual_5m}%",
+                "DIRECAO_ATUAL_5M": direction_atual_5m,
+                "PROBABILIDADE_PROXIMA_5M": f"{prob_proxima_5m}%",
+                "DIRECAO_PROXIMA_5M": direction_proxima_5m
             },
             
             "RESUMO_EXECUTIVO": {
