@@ -292,12 +292,32 @@ function App() {
                     {/* Gráfico de Linha */}
                     <MiniChart data={analysis.ABA_5M.HISTORICO_VELAS_5M} timeframe="5M" />
                   </div>
-                  <div className="pt-2 border-t border-gray-700">
-                    <p className="text-xs text-gray-400 uppercase tracking-wide">Próxima Vela</p>
-                    <p className="text-lg font-bold flex items-center gap-2">
-                      <span className={getDirectionColor(analysis.ABA_5M.DIRECAO_5M)}>
-                        {analysis.ABA_5M.DIRECAO_5M}
-                      </span>
+                  <div className="pt-2 border-t border-gray-700 space-y-2">
+                    {/* Vela Atual */}
+                    <div>
+                      <p className="text-xs text-gray-400 uppercase tracking-wide mb-1">Vela Atual (em andamento)</p>
+                      <div className="flex items-center gap-2">
+                        <span className={`text-base font-bold ${getDirectionColor(analysis.ABA_5M.DIRECAO_ATUAL_5M)}`}>
+                          {analysis.ABA_5M.DIRECAO_ATUAL_5M}
+                        </span>
+                        <span className="text-sm text-gray-400">
+                          ({analysis.ABA_5M.PROBABILIDADE_ATUAL_5M})
+                        </span>
+                      </div>
+                    </div>
+                    {/* Próxima Vela */}
+                    <div>
+                      <p className="text-xs text-gray-400 uppercase tracking-wide mb-1">Próxima Vela (projeção)</p>
+                      <div className="flex items-center gap-2">
+                        <span className={`text-base font-bold ${getDirectionColor(analysis.ABA_5M.DIRECAO_PROXIMA_5M)}`}>
+                          {analysis.ABA_5M.DIRECAO_PROXIMA_5M}
+                        </span>
+                        <span className="text-sm text-gray-400">
+                          ({analysis.ABA_5M.PROBABILIDADE_PROXIMA_5M})
+                        </span>
+                      </div>
+                    </div>
+                  </div>
                       <span className="text-sm text-gray-400">
                         ({analysis.ABA_5M.PROBABILIDADE_5M})
                       </span>
