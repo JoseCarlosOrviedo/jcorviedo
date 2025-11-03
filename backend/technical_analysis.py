@@ -357,18 +357,18 @@ class TechnicalAnalyzer:
         
         # Converter RSI em texto para análise
         rsi_signal = ""
-        if rsi_value < 30:
+        if rsi_value < 20:
             rsi_signal = "Sobrevenda"
-        elif rsi_value > 70:
+        elif rsi_value > 80:
             rsi_signal = "Sobrecompra"
         
         bullish_count = sum(1 for signal in bullish_signals if signal in trend or signal in pattern or signal in mm20_action or signal in wick_analysis or signal in rsi_signal)
         bearish_count = sum(1 for signal in bearish_signals if signal in trend or signal in pattern or signal in mm20_action or signal in wick_analysis or signal in rsi_signal)
         
         # Ajuste extra baseado no RSI
-        if rsi_value < 30:
+        if rsi_value < 20:
             bullish_count += 1  # RSI em sobrevenda favorece alta
-        elif rsi_value > 70:
+        elif rsi_value > 80:
             bearish_count += 1  # RSI em sobrecompra favorece baixa
         
         if bullish_count > bearish_count:
