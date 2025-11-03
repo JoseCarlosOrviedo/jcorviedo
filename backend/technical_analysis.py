@@ -579,6 +579,12 @@ class TechnicalAnalyzer:
         trend_5m, strength_5m = self.identify_trend(data_5m)
         candle_history_5m = self.get_candle_history(data_5m, 10)
         
+        # Fractals 5M
+        fractals_5m = self.identify_fractals(data_5m)
+        
+        # Bandas de Bollinger 5M
+        bollinger_5m = self.calculate_bollinger_bands(data_5m, 20, 2)
+        
         # Probabilidade para vela atual (última vela ainda em andamento)
         prob_atual_5m, direction_atual_5m = self.calculate_probability(
             trend_5m, pattern_5m, mm20_action_5m, wicks_5m, rsi_5m_value
