@@ -442,8 +442,9 @@ class TechnicalAnalyzer:
             distance = ((current_sma - current_close) / current_sma) * 100
             return f"Abaixo da MM20 (-{distance:.2f}%) - Tendência de Baixa"
     
-    def calculate_probability(self, trend: str, pattern: str, mm20_action: str, wick_analysis: str, rsi_value: float = 50) -> Tuple[int, str]:
-        """Calcula probabilidade baseada em confluência de sinais incluindo RSI"""
+    def calculate_probability(self, trend: str, pattern: str, mm20_action: str, wick_analysis: str, 
+                             rsi_value: float = 50, bollinger: Dict = None, fractals: Dict = None) -> Tuple[int, str]:
+        """Calcula probabilidade baseada em confluência de sinais incluindo RSI, Bollinger e Fractals"""
         score = 0
         
         # Sinais de Alta
@@ -467,6 +468,30 @@ class TechnicalAnalyzer:
         elif rsi_value > 80:
             bearish_count += 1  # RSI em sobrecompra favorece baixa
         
+        # Ajuste baseado em Bollinger Bands
+        if bollinger:
+            position = bollinger.get('position', '')
+            if 'Abaixo da Banda Inferior' in position:
+                bullish_count += 1  # Sobrevenda pela Bollinger
+            elif 'Acima da Banda Superior' in position:
+                bearish_count += 1  # Sobrecompra pela Bollinger
+            
+            # Squeeze indica possível breakout - aumenta cautela
+            if 'Squeeze' in bollinger.get('volatility', ''):
+                # Reduz confiança ligeiramente pois pode ir para qualquer lado
+                score -= 5
+        
+        # Ajuste baseado em Fractals
+        if fractals:
+            last_high = fractals.get('last_fractal_high')
+            last_low = fractals.get('last_fractal_low')
+            
+            # Se tem mais fractals de baixa recentes, tendência pode ser de baixa
+            if fractals.get('total_low', 0) > fractals.get('total_high', 0):
+                bearish_count += 0.5
+            elif fractals.get('total_high', 0) > fractals.get('total_low', 0):
+                bullish_count += 0.5
+        
         if bullish_count > bearish_count:
             direction = "Verde"
             score = min(50 + (bullish_count * 10), 95)
@@ -477,7 +502,7 @@ class TechnicalAnalyzer:
             direction = "Neutra"
             score = 50
         
-        return score, direction
+        return int(score), direction
     
     def get_candle_history(self, df: pd.DataFrame, count: int = 10) -> List[Dict]:
         """Retorna histórico das últimas velas (alta/baixa)"""
