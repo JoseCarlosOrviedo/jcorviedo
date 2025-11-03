@@ -463,15 +463,17 @@ class TechnicalAnalyzer:
         
         # --- RESUMO EXECUTIVO ---
         # Determinar intensidade geral
-        if direction_15m == direction_5m and direction_15m != "Neutra":
-            if prob_5m > 75:
-                intensity = f"{'Compra' if direction_5m == 'Verde' else 'Venda'} Forte"
+        if direction_proxima_15m == direction_proxima_5m and direction_proxima_15m != "Neutra":
+            if prob_proxima_5m > 75:
+                intensity = f"{'Compra' if direction_proxima_5m == 'Verde' else 'Venda'} Forte"
             else:
-                intensity = f"{'Compra' if direction_5m == 'Verde' else 'Venda'} Normal"
+                intensity = f"{'Compra' if direction_proxima_5m == 'Verde' else 'Venda'} Normal"
         else:
             intensity = "Indecisão"
         
         scenario = f"Tendência de {trend_15m} no 15m com {strength_15m.lower()} força. "
+        scenario += f"No 5m: {pattern_5m}. "
+        scenario += f"Probabilidade favorece vela {direction_proxima_5m.lower()}."
         scenario += f"No 5m: {pattern_5m}. "
         scenario += f"Probabilidade favorece vela {direction_5m.lower()}."
         
