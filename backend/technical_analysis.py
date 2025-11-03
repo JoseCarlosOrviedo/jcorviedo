@@ -612,12 +612,12 @@ class TechnicalAnalyzer:
         
         # Probabilidade para vela atual (última vela ainda em andamento)
         prob_atual_5m, direction_atual_5m = self.calculate_probability(
-            trend_5m, pattern_5m, mm20_action_5m, wicks_5m, rsi_5m_value
+            trend_5m, pattern_5m, mm20_action_5m, wicks_5m, rsi_5m_value, bollinger_5m, fractals_5m
         )
         
         # Probabilidade para próxima vela (baseada em momentum)
         prob_proxima_5m, direction_proxima_5m = self.calculate_probability(
-            trend_5m, pattern_5m, mm20_action_5m, wicks_5m, rsi_5m_value
+            trend_5m, pattern_5m, mm20_action_5m, wicks_5m, rsi_5m_value, bollinger_5m, fractals_5m
         )
         
         # --- RESUMO EXECUTIVO ---
