@@ -130,13 +130,13 @@ class TechnicalAnalyzer:
     
     def interpret_rsi(self, rsi_value: float) -> str:
         """Interpreta o valor do RSI"""
-        if rsi_value < 30:
+        if rsi_value < 20:
             return f"RSI {rsi_value:.1f} - Sobrevenda (Sinal de Compra)"
-        elif rsi_value > 70:
+        elif rsi_value > 80:
             return f"RSI {rsi_value:.1f} - Sobrecompra (Sinal de Venda)"
-        elif rsi_value < 40:
+        elif rsi_value < 30:
             return f"RSI {rsi_value:.1f} - Próximo à Sobrevenda"
-        elif rsi_value > 60:
+        elif rsi_value > 70:
             return f"RSI {rsi_value:.1f} - Próximo à Sobrecompra"
         else:
             return f"RSI {rsi_value:.1f} - Zona Neutra"
