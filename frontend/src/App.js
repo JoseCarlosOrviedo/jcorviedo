@@ -383,6 +383,14 @@ function App() {
                 </h3>
                 <div className="space-y-3">
                   <div>
+                    <p className="text-xs text-gray-400 uppercase tracking-wide">Tendência</p>
+                    <p className="text-sm font-semibold">
+                      {analysis.ABA_5M.FORCA_IMEDIATA_5M === 'Alta' || analysis.ABA_5M.FORCA_IMEDIATA_5M === 'Baixa' || analysis.ABA_5M.FORCA_IMEDIATA_5M === 'Lateral' ? 
+                        `${analysis.ABA_5M.FORCA_IMEDIATA_5M}` : 
+                        'Indefinida'} ({analysis.ABA_5M.FORCA_IMEDIATA_5M})
+                    </p>
+                  </div>
+                  <div>
                     <p className="text-xs text-gray-400 uppercase tracking-wide">Padrão</p>
                     <p className="text-sm font-semibold">{analysis.ABA_5M.PADRAO_VELA_5M}</p>
                   </div>
